@@ -1,0 +1,62 @@
+
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from schemas import EmployeeCreate
+from repositories import (
+    get_by_email,
+    create_employee,
+    get_all,
+    get_by_id,
+    update_employee,
+    delete_employee
+)
+
+
+def create_emp(db: Session, employee: EmployeeCreate):
+    existing_employee = get_by_email(db, employee.email)
+
+    if existing_employee:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already registered"
+        )
+
+    return create_employee(db, employee)
+
+
+def get_all_emps(db: Session):
+    return get_all(db)
+
+
+def get_emp_by_id(db: Session, emp_id: int):
+    employee = get_by_id(db, emp_id)
+
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    return employee
+
+
+def update_emp(db: Session, emp_id: int, emp: EmployeeCreate):
+    existing_employee = get_emp_by_id(db, emp_id)
+
+    # Check whether another employee already uses this email
+    email_employee = get_by_email(db, emp.email)
+
+    if email_employee and email_employee.id != emp_id:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already registered"
+        )
+
+    return update_employee(db, existing_employee, emp)
+
+
+def delete_emp(db: Session, emp_id: int):
+    existing_employee = get_emp_by_id(db, emp_id)
+
+    return delete_employee(db, existing_employee)

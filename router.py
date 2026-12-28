@@ -1,0 +1,63 @@
+
+from typing import List
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from database import get_db
+from schemas import EmployeeCreate, EmployeeResponse
+from service import (
+    create_emp,
+    get_all_emps,
+    get_emp_by_id,
+    update_emp,
+    delete_emp
+)
+
+
+router = APIRouter(
+    prefix="/employees",
+    tags=["Employees"]
+)
+
+
+@router.post(
+    "/",
+    response_model=EmployeeResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def create_emp_route(
+    emp: EmployeeCreate,
+    db: Session = Depends(get_db)
+):
+    return create_emp(db, emp)
+
+
+@router.get("/", response_model=List[EmployeeResponse])
+def get_all_emps_route(db: Session = Depends(get_db)):
+    return get_all_emps(db)
+
+
+@router.get("/{emp_id}", response_model=EmployeeResponse)
+def get_emp_by_id_route(
+    emp_id: int,
+    db: Session = Depends(get_db)
+):
+    return get_emp_by_id(db, emp_id)
+
+
+@router.put("/{emp_id}", response_model=EmployeeResponse)
+def update_emp_route(
+    emp_id: int,
+    emp: EmployeeCreate,
+    db: Session = Depends(get_db)
+):
+    return update_emp(db, emp_id, emp)
+
+
+@router.delete("/{emp_id}")
+def delete_emp_route(
+    emp_id: int,
+    db: Session = Depends(get_db)
+):
+    return delete_emp(db, emp_id)
