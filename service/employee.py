@@ -2,9 +2,9 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from schemas import EmployeeCreate
-from repositories import (
-    get_by_email,
+from schemas.employee import EmployeeCreate
+from repo.employee import (
+    get_employee_by_email,
     create_employee,
     get_all,
     get_by_id,
@@ -14,7 +14,7 @@ from repositories import (
 
 
 def create_emp(db: Session, employee: EmployeeCreate):
-    existing_employee = get_by_email(db, employee.email)
+    existing_employee = get_employee_by_email(db, employee.email)
 
     if existing_employee:
         raise HTTPException(
@@ -45,7 +45,7 @@ def update_emp(db: Session, emp_id: int, emp: EmployeeCreate):
     existing_employee = get_emp_by_id(db, emp_id)
 
     # Check whether another employee already uses this email
-    email_employee = get_by_email(db, emp.email)
+    email_employee = get_employee_by_email(db, emp.email)
 
     if email_employee and email_employee.id != emp_id:
         raise HTTPException(

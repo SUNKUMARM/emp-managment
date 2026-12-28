@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from database import get_db
-from schemas import EmployeeCreate, EmployeeResponse
-from service import (
+from schemas.employee import EmployeeCreate, EmployeeResponse
+from service.employee import (
     create_emp,
     get_all_emps,
     get_emp_by_id,

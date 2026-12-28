@@ -1,11 +1,13 @@
 from fastapi import FastAPI
-from router import router
-from database import Base, engine
 import uvicorn
+
+from database import Base, engine
+from router import auth, employee
 
 app = FastAPI()
 
-app.include_router(router)
+app.include_router(employee.router)
+app.include_router(auth.router)
 
 Base.metadata.create_all(bind=engine)
 @app.get("/")

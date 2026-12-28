@@ -1,15 +1,15 @@
 
 from sqlalchemy.orm import Session
-from model import Employee
-from schemas import EmployeeCreate
+from models.employee import Employee
+from schemas.employee import EmployeeCreate
 
 
-def get_by_email(db: Session, email: str):
+def get_employee_by_email(db: Session, email: str):
     return (
         db.query(Employee)
         .filter(Employee.email == email)
         .first()
-    )
+    ) or None
 
 
 def get_by_id(db: Session, emp_id: int):

@@ -4,6 +4,6 @@ from database import Base
 class Employee(Base):
         __tablename__ = "employees"
 
-        id = Column(Integer, PrimaryKey=True, index=True)
+        id = Column(Integer, primary_key=True, index=True)
         name = Column(String(10), nullable=False)
         email = Column(String(50), nullable=False, unique=True)
