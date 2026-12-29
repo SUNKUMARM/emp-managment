@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from starlette.status import HTTP_201_CREATED
 
-from schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse
-from service.auth import login_user, register_user
+from schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse, LoginResponse
+from service.auth import login_user, register_user, refresh_access_token
 from database import get_db
 
 router = APIRouter(
@@ -25,9 +25,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/login", response_model=TokenResponse)
+
+@router.post("/login", response_model=LoginResponse)
 def login(
-    form_data: OAuth2PasswordRequestForm = Depends(),
+    form_data: OAuth2PasswordRequestForm = Depends(),    
     db: Session = Depends(get_db)
 ):
     try:
@@ -35,17 +36,36 @@ def login(
             email=form_data.username,
             password=form_data.password
         )
+        tokens = login_user(db, user_data)
 
-        access_token = login_user(db, user_data)
-
-        return TokenResponse(
-            access_token=access_token,
-            token_type="bearer"
-        )
+        return LoginResponse(**tokens)
 
     except ValueError:
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"}
+        )
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh_token(
+    refresh_token: str = Body(embed=True),
+    db: Session = Depends(get_db)
+):
+    try:
+        new_access_token = refresh_access_token(
+            db,
+            refresh_token
+        )
+
+        return TokenResponse(
+            access_token=new_access_token,
+            token_type="bearer"
+        )
+
+    except ValueError:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired refresh token"
         )

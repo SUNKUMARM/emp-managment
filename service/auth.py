@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
-from schemas.auth import UserCreate, UserLogin
+from models.user import User
+from schemas.auth import LoginResponse, UserCreate, UserLogin
 from repo.user import get_user_by_email, create_user
-from security import verify_password, create_access_token
+from security import verify_password, create_access_token, create_refresh_token, verify_refresh_token
 
 
 def register_user(db: Session, user_data: UserCreate):
@@ -30,5 +31,34 @@ def login_user(db: Session, user_data: UserLogin):
         "sub": str(user.id),
         "role": user.role
     })
+    refresh_token = create_refresh_token({
+        "sub": str(user.id),
+        "role": user.role
+    })
 
-    return access_token
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token
+    }
+
+
+def refresh_access_token(db: Session, refresh_token: str):
+
+    user_id = verify_refresh_token(refresh_token)
+
+    if not user_id:
+        raise ValueError("Invalid refresh token")
+
+    user = db.query(User).filter(
+        User.id == int(user_id)
+    ).first()
+
+    if not user:
+        raise ValueError("User not found")
+
+    token_data = {
+        "sub": str(user.id),
+        "role": user.role
+    }
+
+    return create_access_token(token_data)

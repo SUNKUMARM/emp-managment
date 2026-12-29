@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models.user import User
 from schemas.employee import EmployeeCreate, EmployeeResponse
-from security import get_current_user
+from security import get_current_admin, get_current_user
 from service.employee import (
     create_emp,
     get_all_emps,
@@ -30,7 +30,8 @@ router = APIRouter(
 )
 def create_emp_route(
     emp: EmployeeCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_admin)
 ):
     return create_emp(db, emp)
 

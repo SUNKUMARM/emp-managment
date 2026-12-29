@@ -4,6 +4,7 @@ class UserCreate(BaseModel):
     name: str = Field(min_length=3, max_length=100)
     email:EmailStr
     password:str = Field(min_length=8, max_length=100)
+    role:str 
 
 class UserResponse(BaseModel):
     id:int
@@ -22,3 +23,9 @@ class UserLogin(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
