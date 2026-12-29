@@ -5,7 +5,9 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from database import get_db
+from models.user import User
 from schemas.employee import EmployeeCreate, EmployeeResponse
+from security import get_current_user
 from service.employee import (
     create_emp,
     get_all_emps,
@@ -22,7 +24,7 @@ router = APIRouter(
 
 
 @router.post(
-    "/",
+    "/create",
     response_model=EmployeeResponse,
     status_code=status.HTTP_201_CREATED
 )
@@ -34,7 +36,10 @@ def create_emp_route(
 
 
 @router.get("/", response_model=List[EmployeeResponse])
-def get_all_emps_route(db: Session = Depends(get_db)):
+def get_all_emps_route(
+    db: Session = Depends(get_db), 
+    current_user:User = Depends(get_current_user)
+):
     return get_all_emps(db)
 
 

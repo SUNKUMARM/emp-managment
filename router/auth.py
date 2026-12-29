@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from starlette.status import HTTP_201_CREATED, HTTP_401_UNAUTHORIZED
+from starlette.status import HTTP_201_CREATED
 
 from schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse
 from service.auth import login_user, register_user
@@ -25,8 +26,16 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(user_data: UserLogin, db: Session = Depends(get_db)):
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
     try:
+        user_data = UserLogin(
+            email=form_data.username,
+            password=form_data.password
+        )
+
         access_token = login_user(db, user_data)
 
         return TokenResponse(
@@ -36,7 +45,7 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
 
     except ValueError:
         raise HTTPException(
-            status_code=HTTP_401_UNAUTHORIZED,
+            status_code=401,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"}
         )
