@@ -8,6 +8,7 @@ from jwt.exceptions import InvalidTokenError
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+import hashlib
 
 password_hash = PasswordHash.recommended()
 
@@ -130,3 +131,9 @@ def verify_refresh_token(token: str):
 
     except InvalidTokenError:
         return None
+
+
+def hash_refresh_token(token: str) -> str:
+    return hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()

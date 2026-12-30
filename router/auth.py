@@ -3,7 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from starlette.status import HTTP_201_CREATED
 
-from schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse, LoginResponse
+from schemas.auth import RefreshResponse, TokenResponse, UserCreate, UserLogin, UserResponse, LoginResponse
 from service.auth import login_user, register_user, refresh_access_token
 from database import get_db
 
@@ -48,21 +48,14 @@ def login(
         )
 
 
-@router.post("/refresh", response_model=TokenResponse)
+@router.post("/refresh", response_model=RefreshResponse)
 def refresh_token(
     refresh_token: str = Body(embed=True),
     db: Session = Depends(get_db)
 ):
     try:
-        new_access_token = refresh_access_token(
-            db,
-            refresh_token
-        )
-
-        return TokenResponse(
-            access_token=new_access_token,
-            token_type="bearer"
-        )
+        tokens = refresh_access_token(db, refresh_token)
+        return RefreshResponse(**tokens)
 
     except ValueError:
         raise HTTPException(
