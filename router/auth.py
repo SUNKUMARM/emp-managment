@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from starlette.status import HTTP_201_CREATED
@@ -6,6 +6,7 @@ from starlette.status import HTTP_201_CREATED
 from schemas.auth import RefreshResponse, TokenResponse, UserCreate, UserLogin, UserResponse, LoginResponse
 from service.auth import login_user, logout_user, register_user, refresh_access_token
 from database import get_db
+from tasks import send_welcome_email
 
 router = APIRouter(
     prefix="/auth",
@@ -81,3 +82,17 @@ def logout(
             status_code=401,
             detail="Invalid refresh token"
         )
+
+
+@router.post("/test-background")
+def test_background(
+    background_tasks: BackgroundTasks
+):
+    background_tasks.add_task(
+        send_welcome_email,
+        "test@example.com"
+    )
+
+    return {
+        "message": "Task scheduled successfully"
+    }

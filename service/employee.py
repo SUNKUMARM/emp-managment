@@ -1,5 +1,5 @@
 
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
 
 from schemas.employee import EmployeeCreate
@@ -11,9 +11,10 @@ from repo.employee import (
     update_employee,
     delete_employee
 )
+from tasks import send_welcome_email
 
 
-def create_emp(db: Session, employee: EmployeeCreate):
+def create_emp(db: Session, employee: EmployeeCreate, background_tasks: BackgroundTasks):
     existing_employee = get_employee_by_email(db, employee.email)
 
     if existing_employee:
@@ -22,6 +23,10 @@ def create_emp(db: Session, employee: EmployeeCreate):
             detail="Email already registered"
         )
 
+    background_tasks.add_task(
+        send_welcome_email,
+        employee.email
+    )
     return create_employee(db, employee)
 
 
