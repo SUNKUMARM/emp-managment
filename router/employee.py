@@ -1,7 +1,7 @@
 
 from typing import List
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -30,10 +30,11 @@ router = APIRouter(
 )
 def create_emp_route(
     emp: EmployeeCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin)
 ):
-    return create_emp(db, emp)
+    return create_emp(db, emp, background_tasks)
 
 
 @router.get("/", response_model=List[EmployeeResponse])

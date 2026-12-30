@@ -23,11 +23,14 @@ def create_emp(db: Session, employee: EmployeeCreate, background_tasks: Backgrou
             detail="Email already registered"
         )
 
+    created_emp = create_employee(db, employee)
     background_tasks.add_task(
-        send_welcome_email,
-        employee.email
-    )
-    return create_employee(db, employee)
+            send_welcome_email,
+            created_emp.email
+        )
+
+    return created_emp
+        
 
 
 def get_all_emps(db: Session):
