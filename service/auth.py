@@ -138,3 +138,30 @@ def refresh_access_token(db: Session, refresh_token: str):
         "access_token": new_access_token,
         "refresh_token": new_refresh_token
     }
+
+
+def logout_user(db: Session, refresh_token: str):
+
+    # 1. Validate refresh token
+    user_id = verify_refresh_token(refresh_token)
+
+    if not user_id:
+        raise ValueError("Invalid refresh token")
+
+    # 2. Find refresh token in database
+    token_hash = hash_refresh_token(refresh_token)
+
+    db_token = db.query(RefreshToken).filter(
+        RefreshToken.token_hash == token_hash,
+        RefreshToken.user_id == int(user_id)
+    ).with_for_update().first()
+
+    if not db_token:
+        raise ValueError("Refresh token not found")
+
+    # 3. Revoke token
+    if not db_token.is_revoked:
+        db_token.is_revoked = True
+        db.commit()
+
+    return True

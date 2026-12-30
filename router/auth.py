@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from starlette.status import HTTP_201_CREATED
 
 from schemas.auth import RefreshResponse, TokenResponse, UserCreate, UserLogin, UserResponse, LoginResponse
-from service.auth import login_user, register_user, refresh_access_token
+from service.auth import login_user, logout_user, register_user, refresh_access_token
 from database import get_db
 
 router = APIRouter(
@@ -61,4 +61,23 @@ def refresh_token(
         raise HTTPException(
             status_code=401,
             detail="Invalid or expired refresh token"
+        )
+
+
+@router.post("/logout")
+def logout(
+    refresh_token: str = Body(embed=True),
+    db: Session = Depends(get_db)
+):
+    try:
+        logout_user(db, refresh_token)
+
+        return {
+            "message": "Logged out successfully"
+        }
+
+    except ValueError:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid refresh token"
         )
